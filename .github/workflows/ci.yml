@@ -13,13 +13,13 @@ jobs:
     name: 🔎
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           path: "src"
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.15"
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
       - run: pip install --group format
         working-directory: src
       - run: npm install prettier prettier-plugin-toml
@@ -36,9 +36,9 @@ jobs:
     name: ✨
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: sudo apt-get install libblas-dev liblapack-dev
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.15"
       - run: >
@@ -77,12 +77,12 @@ jobs:
           - os: macos-26-intel
             py: "3.15"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: sudo apt-get install libblas-dev liblapack-dev
         if: contains(matrix.os, 'ubuntu')
       - run: brew install openblas lapack
         if: contains(matrix.os, 'macos')
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.py }}
       - run: pip install -e .[test] --group dev
@@ -104,7 +104,7 @@ jobs:
           - ubuntu-24.04
           - ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
       - run: >
           docker buildx build .
@@ -124,9 +124,9 @@ jobs:
     needs: [format]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: sudo apt-get install libblas-dev liblapack-dev clang-tidy
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install --group dev -e .[test]
@@ -140,13 +140,13 @@ jobs:
     needs: [format]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install build
       - run: python -m build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: ./dist/
