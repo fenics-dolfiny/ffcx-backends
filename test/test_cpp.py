@@ -50,7 +50,7 @@ def test_scalar_geometry(scalar_geometry: bool | None, expected: str) -> None:
         r"static const (\w+) weights_\w+\[",
         r"static const (\w+) FE\w+\[",
         # The Jacobian symbol carries a process-global counter, hence J<n>.
-        r"^(\w+) J\d+_c0 = ",
+        r"^\s*(\w+) J\d+_c0 = ",
     ]:
         matches = re.findall(declaration, code, flags=re.MULTILINE)
         assert matches, f"no declaration matching {declaration} in generated code"

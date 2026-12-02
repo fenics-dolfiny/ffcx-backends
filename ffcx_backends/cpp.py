@@ -307,7 +307,7 @@ public:
                               const uint8_t* RESTRICT quadrature_permutation,
                               void* custom_data)
   {{
-  {tabulate_expression}
+{tabulate_expression}
   }}
 }};
 
@@ -338,7 +338,7 @@ using {name_from_uflfile} = {factory_name}<T, U>;
 
         scalar_geometry = True if options.get("scalar_geometry") else False
         formatter = Formatter(scalar_geometry)
-        d["tabulate_expression"] = formatter(parts)
+        d["tabulate_expression"] = textwrap.indent(formatter(parts), "    ")
 
         if len(ir.original_coefficient_positions) > 0:
             values = ", ".join(str(i) for i in ir.original_coefficient_positions)
@@ -453,7 +453,7 @@ public:
         # Format code as string
         scalar_geometry = True if options.get("scalar_geometry") else False
         formatter = Formatter(scalar_geometry)
-        body = formatter(parts)
+        body = textwrap.indent(formatter(parts), "      ")
 
         # Generate generic FFCx code snippets and add specific parts
         code = {}
