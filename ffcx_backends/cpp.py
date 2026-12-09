@@ -207,7 +207,7 @@ class Formatter:
     @__call__.register
     def format_literal_float(self, val: L.LiteralFloat) -> str:
         """Format a literal float number."""
-        return f"{val.value}"
+        return f"static_cast<{self.dtype_to_cpp_type(val.dtype)}>({val.value})"
 
     @__call__.register
     def format_literal_int(self, val: L.LiteralInt) -> str:
