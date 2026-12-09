@@ -44,13 +44,13 @@ def test_scalar_geometry(scalar_geometry: bool | None, expected: str) -> None:
 
     code = compile_ufl_objects([a], opts)[0][0]
 
-    # Quadrature weights, tabulated basis functions and the Jacobian are all
-    # geometry-derived, hence declared in the geometry type.
+    # Pre-integrated reference tables (quadrature weights folded into the basis
+    # function tables) and the Jacobian are geometry-derived, hence declared in
+    # the geometry type.
     for declaration in [
-        r"static const (\w+) weights_\w+\[",
-        r"static const (\w+) FE\w+\[",
+        r"static const (\w+) RI_\w+\[",
         # The Jacobian symbol carries a process-global counter, hence J<n>.
-        r"^(\w+) J\d+_c0 = ",
+        r"^\s*(\w+) J\d+_c0(?:_Q\w+)? = ",
     ]:
         matches = re.findall(declaration, code, flags=re.MULTILINE)
         assert matches, f"no declaration matching {declaration} in generated code"

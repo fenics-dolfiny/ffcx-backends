@@ -1,6 +1,7 @@
 """CUDA integral generator."""
 
 import logging
+import textwrap
 
 import basix
 import numpy.typing as npt
@@ -47,7 +48,7 @@ def generator(
 
     # Format code as string
     formatter = Formatter(options["scalar_type"])  # type: ignore
-    body = formatter(parts)
+    body = textwrap.indent(formatter(parts), "  ")
 
     # Generate generic FFCx code snippets and add specific parts
     kernel_d: dict[str, str] = {}
