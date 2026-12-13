@@ -373,7 +373,7 @@ public:
         formatter = Formatter(scalar_geometry)
         d["tabulate_expression"] = textwrap.indent(formatter(parts), "    ")
 
-        if ir.is_interpolation_kernel:
+        if ir.is_sub_kernel:
             # Called from the kernels that hold the interpolation, which are
             # generated after it in the same file, so it is not exported.
             d = {key: d[key] for key in template_keys(expression.interpolation_kernel)}

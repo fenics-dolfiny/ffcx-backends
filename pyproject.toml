@@ -6,9 +6,12 @@ build-backend = "setuptools.build_meta"
 name = "ffcx_backends"
 version = "0.1.1"
 dependencies = [
-  "fenics-basix>=0.12.0.dev0,<0.13.0",
-  "fenics-ffcx>=0.12.0.dev0,<0.13.0",
-  "fenics-ufl>=2026.3.0.dev0,<2026.4.0",
+  # TODO: temporary: upper bounds widened to the next development cycle, since
+  # the FEniCS main branches moved past 0.12 / 2026.3 after the release.
+  # Tighten again once ffcx-backends targets a single release.
+  "fenics-basix>=0.12.0,<0.14.0",
+  "fenics-ffcx>=0.12.0,<0.14.0",
+  "fenics-ufl>=2026.3.0,<2027.2.0",
 ]
 requires-python = ">=3.11"
 authors = [
@@ -45,8 +48,7 @@ format = ["ruff", "yamllint", "typos", "gersemi", "clang-format"]
 lint = ["mypy", "pyrefly", "ty", "ruff"]
 dev = [
   "fenics-basix@git+https://github.com/fenics/basix@main",
-  # TODO: back to main once interpolation support is merged into FFCx
-  "fenics-ffcx@git+https://github.com/fenics/ffcx@schnellerhase/interpolate-4-numba",
+  "fenics-ffcx@git+https://github.com/fenics/ffcx@main",
   "fenics-ufl@git+https://github.com/fenics/ufl@main",
 ]
 
