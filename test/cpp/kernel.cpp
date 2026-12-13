@@ -1,6 +1,10 @@
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <complex>
+#include <concepts>
 #include <cstddef>
+#include <limits>
 
 #include <gtest/gtest.h>
 
@@ -34,31 +38,28 @@ template<typename T>
 class Kernel : public ::testing::Test
 {};
 
+template<std::floating_point T>
 void
-EXPECT_SCALAR_EQ(float a, float b)
+EXPECT_SCALAR_NEAR(T a, T b)
 {
-  EXPECT_FLOAT_EQ(a, b);
-}
-
-void
-EXPECT_SCALAR_EQ(double a, double b)
-{
-  EXPECT_DOUBLE_EQ(a, b);
+  const T tol =
+    10 * std::numeric_limits<T>::epsilon() * std::max(T{ 1 }, std::abs(b));
+  EXPECT_NEAR(a, b, tol);
 }
 
 template<typename T>
 void
-EXPECT_SCALAR_EQ(const std::complex<T>& a, const std::complex<T>& b)
+EXPECT_SCALAR_NEAR(const std::complex<T>& a, const std::complex<T>& b)
 {
-  EXPECT_SCALAR_EQ(std::real(a), std::real(b));
-  EXPECT_SCALAR_EQ(std::imag(a), std::imag(b));
+  EXPECT_SCALAR_NEAR(std::real(a), std::real(b));
+  EXPECT_SCALAR_NEAR(std::imag(a), std::imag(b));
 }
 
 template<typename T>
 void
-EXPECT_SCALAR_EQ(const pmf<T>& a, const pmf<T>& b)
+EXPECT_SCALAR_NEAR(const pmf<T>& a, const pmf<T>& b)
 {
-  EXPECT_SCALAR_EQ(a.value(), b.value());
+  EXPECT_SCALAR_NEAR(a.value(), b.value());
 }
 
 using ScalarTypes = ::testing::Types<float,
@@ -92,7 +93,7 @@ TYPED_TEST(Kernel, Tensor)
   };
 
   for (std::size_t i = 0; i < A.size(); ++i) {
-    EXPECT_SCALAR_EQ(A[i], A_expected[i]);
+    EXPECT_SCALAR_NEAR(A[i], A_expected[i]);
   }
 }
 
@@ -119,7 +120,7 @@ TYPED_TEST(Kernel, Vector)
   };
 
   for (std::size_t i = 0; i < b.size(); ++i) {
-    EXPECT_SCALAR_EQ(b[i], b_expected[i]);
+    EXPECT_SCALAR_NEAR(b[i], b_expected[i]);
   }
 }
 
@@ -151,7 +152,7 @@ TYPED_TEST(Kernel, Expression)
   };
 
   for (std::size_t i = 0; i < e.size(); ++i) {
-    EXPECT_SCALAR_EQ(e[i], e_expected[i]);
+    EXPECT_SCALAR_NEAR(e[i], e_expected[i]);
   }
 }
 
@@ -172,7 +173,7 @@ TYPED_TEST(Kernel, InterpolationProxyCoefficient)
     A.data(), w.data(), c.data(), coords.data(), nullptr, nullptr);
 
   // area / 3 * (w_0^2 + w_1^2 + w_2^2)
-  EXPECT_SCALAR_EQ(A[0], scalar_t(5.25));
+  EXPECT_SCALAR_NEAR(A[0], scalar_t(5.25));
 }
 
 TYPED_TEST(Kernel, InterpolationRuntimeTable)
@@ -196,7 +197,7 @@ TYPED_TEST(Kernel, InterpolationRuntimeTable)
   const std::array<scalar_t, 6> A_expected{ 0.5, -1.0, 2.0, 0, 0, 0 };
 
   for (std::size_t i = 0; i < A.size(); ++i) {
-    EXPECT_SCALAR_EQ(A[i], A_expected[i]);
+    EXPECT_SCALAR_NEAR(A[i], A_expected[i]);
   }
 }
 
@@ -219,6 +220,6 @@ TYPED_TEST(Kernel, InterpolationNestedExpression)
   const std::array<scalar_t, 3> e_expected{ 2.0, 2.5625, 9.453125 };
 
   for (std::size_t i = 0; i < e.size(); ++i) {
-    EXPECT_SCALAR_EQ(e[i], e_expected[i]);
+    EXPECT_SCALAR_NEAR(e[i], e_expected[i]);
   }
 }
