@@ -74,8 +74,6 @@ jobs:
         include:
           - os: macos-26 # arm64
             py: "3.15"
-          - os: macos-26-intel
-            py: "3.15"
     steps:
       - uses: actions/checkout@v7
       - run: sudo apt-get install libblas-dev liblapack-dev
