@@ -140,6 +140,13 @@ class Formatter:
         return f"{cstr}{typename} {symbol}{dims} = {vals};\n"
 
     @__call__.register
+    def format_call(self, call: L.CallOp) -> str:
+        """Format a call to a (sub-)kernel."""
+        *args, _custom_data = call.args
+        formatted = ", ".join(self(arg) for arg in args)
+        return f"{call.func}<T, U>::tabulate_tensor({formatted});\n"
+
+    @__call__.register
     def format_array_access(self, arr: L.ArrayAccess) -> str:
         """Format array access."""
         name = self(arr.array)
@@ -318,6 +325,27 @@ using {name_from_uflfile} = {factory_name}<T, U>;
 // End of code for expression {factory_name}
 """
 
+    sub_kernel = """
+// Code for sub-kernel {factory_name}
+
+template <typename T, typename U>
+class {factory_name}
+{{
+public:
+  static void tabulate_tensor(T* RESTRICT A,
+                              const T* RESTRICT w,
+                              const T* RESTRICT c,
+                              const U* RESTRICT coordinate_dofs,
+                              const std::int32_t* RESTRICT entity_local_index,
+                              const std::uint8_t* RESTRICT quadrature_permutation)
+  {{
+  {tabulate_expression}
+  }}
+}};
+
+// End of code for sub-kernel {factory_name}
+"""
+
     @staticmethod
     def generator(ir: ExpressionIR, options: dict[str, int | float | npt.DTypeLike]) -> tuple[str,]:
         """Generate UFC code for an expression."""
@@ -339,6 +367,10 @@ using {name_from_uflfile} = {factory_name}<T, U>;
         scalar_geometry = True if options.get("scalar_geometry") else False
         formatter = Formatter(scalar_geometry)
         d["tabulate_expression"] = textwrap.indent(formatter(parts), "    ")
+
+        if ir.is_sub_kernel:
+            d = {key: d[key] for key in template_keys(expression.sub_kernel)}
+            return (expression.sub_kernel.format_map(d),)
 
         if len(ir.original_coefficient_positions) > 0:
             values = ", ".join(str(i) for i in ir.original_coefficient_positions)

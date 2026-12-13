@@ -6,6 +6,7 @@
 
 #include "pmf.hpp"
 
+#include "interpolation.hpp"
 #include "poisson.hpp"
 
 template<typename T>
@@ -148,6 +149,74 @@ TYPED_TEST(Kernel, Expression)
   std::array<scalar_t, 18> e_expected{
     5, 7, 8, 11, 15, 18, 14, 16, 17, 32, 36, 39, 23, 25, 26, 53, 57, 60,
   };
+
+  for (std::size_t i = 0; i < e.size(); ++i) {
+    EXPECT_SCALAR_EQ(e[i], e_expected[i]);
+  }
+}
+
+TYPED_TEST(Kernel, InterpolationProxyCoefficient)
+{
+  using scalar_t = TypeParam;
+  using geo_t = real_t<scalar_t>;
+
+  const typename form_interpolation_proxy_coefficient<scalar_t, geo_t>::
+    integral_triangle_all integral;
+
+  std::array<scalar_t, 1> A{ 0 };
+  const std::array<scalar_t, 0> c{};
+  const std::array<scalar_t, 6> w{ 0.5, -1.0, 2.0, 0.3, 0.7, -0.2 };
+  const std::array<geo_t, 9> coords{ 0, 0, 0, 2, 0, 0, 0, 3, 0 };
+
+  integral.tabulate_tensor(
+    A.data(), w.data(), c.data(), coords.data(), nullptr, nullptr);
+
+  // area / 3 * (w_0^2 + w_1^2 + w_2^2)
+  EXPECT_SCALAR_EQ(A[0], scalar_t(5.25));
+}
+
+TYPED_TEST(Kernel, InterpolationRuntimeTable)
+{
+  using scalar_t = TypeParam;
+  using geo_t = real_t<scalar_t>;
+
+  const typename form_interpolation_runtime_table<scalar_t,
+                                                  geo_t>::integral_triangle_all
+    integral;
+
+  std::array<scalar_t, 6> A{ 0 };
+  const std::array<scalar_t, 0> c{};
+  const std::array<scalar_t, 6> w{ 0.5, -1.0, 2.0, 0.3, 0.7, -0.2 };
+  const std::array<geo_t, 9> coords{ 0, 0, 0, 2, 0, 0, 0, 3, 0 };
+
+  integral.tabulate_tensor(
+    A.data(), w.data(), c.data(), coords.data(), nullptr, nullptr);
+
+  // area / 3 * w_i at the vertices, the edge dofs vanish there
+  const std::array<scalar_t, 6> A_expected{ 0.5, -1.0, 2.0, 0, 0, 0 };
+
+  for (std::size_t i = 0; i < A.size(); ++i) {
+    EXPECT_SCALAR_EQ(A[i], A_expected[i]);
+  }
+}
+
+TYPED_TEST(Kernel, InterpolationNestedExpression)
+{
+  using scalar_t = TypeParam;
+  using geo_t = real_t<scalar_t>;
+
+  const expression_interpolation_nested<scalar_t, geo_t> expr;
+
+  std::array<scalar_t, 3> e{ 0 };
+  const std::array<scalar_t, 1> c{ 2.5 };
+  const std::array<scalar_t, 6> w{ 0.5, -1.0, 2.0, 0.3, 0.7, -0.2 };
+  const std::array<geo_t, 9> coords{ 0, 0, 0, 2, 0, 0, 0, 3, 0 };
+
+  expr.tabulate_tensor(
+    e.data(), w.data(), c.data(), coords.data(), nullptr, nullptr, nullptr);
+
+  // The P1 interpolant of c * w_i^3, at the points
+  const std::array<scalar_t, 3> e_expected{ 2.0, 2.5625, 9.453125 };
 
   for (std::size_t i = 0; i < e.size(); ++i) {
     EXPECT_SCALAR_EQ(e[i], e_expected[i]);
