@@ -44,9 +44,9 @@ test = ["pytest", "nvidia-cuda-nvrtc-cu12 ; platform_system == 'Linux'"]
 format = ["ruff", "yamllint", "typos", "gersemi", "clang-format"]
 lint = ["mypy", "pyrefly", "ty", "ruff"]
 dev = [
-  "fenics-basix@git+https://github.com/fenics/basix@main",
-  "fenics-ffcx@git+https://github.com/fenics/ffcx@main",
-  "fenics-ufl@git+https://github.com/fenics/ufl@main",
+  "fenics-basix@git+https://github.com/fenics/basix@v0.12.0",
+  "fenics-ffcx@git+https://github.com/fenics/ffcx@v0.12.0",
+  "fenics-ufl@git+https://github.com/fenics/ufl@2026.3.0",
 ]
 
 [tool.setuptools]
