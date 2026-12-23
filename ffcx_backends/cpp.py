@@ -14,9 +14,17 @@ from ffcx.codegeneration.common import integral_data, template_keys
 from ffcx.codegeneration.expression_generator import ExpressionGenerator
 from ffcx.codegeneration.integral_generator import IntegralGenerator
 from ffcx.ir.representation import ExpressionIR, FormIR, IntegralIR
+from ffcx.options import Options
 from numpy import typing as npt
 
 logger = logging.getLogger("ffcx")
+
+
+class CppOptions(Options, total=False):
+    """FFCx options, extended by the options of the C++ backend."""
+
+    scalar_geometry: bool
+    """Force scalar type == geometry type in the kernel body."""
 
 
 class Formatter:
@@ -132,7 +140,7 @@ class Formatter:
         symbol = self(arr.symbol)
         dims = "".join([f"[{i}]" for i in arr.sizes])
         if arr.values is None:
-            assert arr.const is False  # type: ignore[unreachable]
+            assert arr.const is False
             return f"{typename} {symbol}{dims};\n"
 
         vals = Formatter.build_initializer_lists(arr.values)
@@ -162,7 +170,6 @@ class Formatter:
     def format_variable_decl(self, v: L.VariableDecl) -> str:
         """Format a variable declaration."""
         symbol = self(v.symbol)
-        assert v.symbol.dtype
         typename = self.dtype_to_cpp_type(v.symbol.dtype)
         if v.value is None:
             return f"{typename} {symbol};\n"
@@ -347,7 +354,7 @@ public:
 """
 
     @staticmethod
-    def generator(ir: ExpressionIR, options: dict[str, int | float | npt.DTypeLike]) -> tuple[str,]:
+    def generator(ir: ExpressionIR, options: CppOptions) -> tuple[str,]:
         """Generate UFC code for an expression."""
         logger.info("Generating code for expression:")
         assert len(ir.expression.integrand) == 1, "Expressions only support single quadrature rule"
@@ -364,7 +371,7 @@ public:
         d["factory_name"] = factory_name
         parts = eg.generate()
 
-        scalar_geometry = True if options.get("scalar_geometry") else False
+        scalar_geometry = options.get("scalar_geometry", False)
         formatter = Formatter(scalar_geometry)
         d["tabulate_expression"] = textwrap.indent(formatter(parts), "    ")
 
@@ -463,9 +470,7 @@ public:
 """
 
     @staticmethod
-    def generator(
-        ir: IntegralIR, domain: basix.CellType, options: dict[str, int | float | npt.DTypeLike]
-    ) -> tuple[str,]:
+    def generator(ir: IntegralIR, domain: basix.CellType, options: CppOptions) -> tuple[str,]:
         """Generate C++ code for an integral."""
         logger.info("Generating code for integral:")
         logger.info(f"--- type: {ir.expression.integral_type}")
@@ -483,7 +488,7 @@ public:
         parts = ig.generate(domain)
 
         # Format code as string
-        scalar_geometry = True if options.get("scalar_geometry") else False
+        scalar_geometry = options.get("scalar_geometry", False)
         formatter = Formatter(scalar_geometry)
         body = textwrap.indent(formatter(parts), "      ")
 
@@ -560,7 +565,7 @@ using {name_from_uflfile} = {factory_name}<T, U>;
 """
 
     @staticmethod
-    def generator(ir: FormIR, options: dict[str, int | float | npt.DTypeLike]) -> tuple[str,]:
+    def generator(ir: FormIR, options: CppOptions) -> tuple[str,]:
         """Generate C++ code for a form."""
         logger.info("Generating code for form:")
         logger.info(f"--- rank: {ir.rank}")
@@ -726,7 +731,7 @@ class file:  # noqa: N801
 
     @staticmethod
     def generator(
-        options: dict[str, str | int | float | npt.DTypeLike],
+        options: CppOptions,
     ) -> tuple[tuple[str,], tuple[str,]]:
         """Generate UFC code for file output."""
         logger.info("Generating code for file")

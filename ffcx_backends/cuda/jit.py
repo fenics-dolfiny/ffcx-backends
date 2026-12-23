@@ -32,6 +32,7 @@ from ffcx.codegeneration.jit import (
     _load_objects,
     get_cached_module,
 )
+from ffcx.options import Options
 
 logger = logging.getLogger("ffcx_backends")
 root_logger = logging.getLogger()
@@ -42,7 +43,7 @@ def _compile_objects(
     ufl_objects: list[Any],
     object_names: list[str],
     module_name: str,
-    options: dict[str, int | float | npt.DTypeLike],
+    options: Options,
     cache_dir: Path,
     cffi_extra_compile_args: list[str],
     cffi_verbose: bool,
@@ -132,7 +133,7 @@ def _compile_objects(
 
 def compile_forms(
     forms: list[ufl.Form],
-    options: dict | None = None,
+    options: Options | dict[str, int | float | npt.DTypeLike] | None = None,
     cache_dir: Path | None = None,
     timeout: int = 10,
     cffi_extra_compile_args: list[str] | None = None,
@@ -154,8 +155,6 @@ def compile_forms(
         cffi_libraries: libraries to use with compiler
         visualise: Toggle visualisation
     """
-    if options is None:
-        options = {}
     if cffi_extra_compile_args is None:
         cffi_extra_compile_args = []
     if cffi_libraries is None:
@@ -175,12 +174,14 @@ def compile_forms(
                     # If there are no sub-elements, continue
                     continue
                 diagonal_form = ufl.ZeroBaseForm(())
-                for j in range(len(blocked_form)):
-                    if blocked_form[j][j] is not None:
-                        diagonal_form += blocked_form[j][j]
+                for j, row in enumerate(blocked_form):
+                    assert isinstance(row, tuple)
+                    block = row[j]
+                    if block is not None:
+                        diagonal_form += block
                 if diagonal_form == 0:
                     raise RuntimeError("Diagonal form seems to be zero.")
-                forms[i] = diagonal_form  # type: ignore
+                forms[i] = diagonal_form  # type: ignore[call-overload]
 
     # Get a signature for these forms
     module_name = "libffcx_forms_" + ffcx.naming.compute_signature(
@@ -247,8 +248,8 @@ def compile_forms(
 
 
 def compile_expressions(
-    expressions: list[tuple[ufl.Expr, npt.NDArray[np.floating]]],  # type: ignore
-    options: dict | None = None,
+    expressions: list[tuple[ufl.Expr, npt.NDArray[np.floating]]],
+    options: Options | dict[str, int | float | npt.DTypeLike] | None = None,
     cache_dir: Path | None = None,
     timeout: int = 10,
     cffi_extra_compile_args: list[str] | None = None,
@@ -270,8 +271,6 @@ def compile_expressions(
         cffi_libraries: libraries to use with compiler
         visualise: Toggle visualisation
     """
-    if options is None:
-        options = {}
     if cffi_extra_compile_args is None:
         cffi_extra_compile_args = []
     if cffi_libraries is None:
