@@ -2,16 +2,16 @@
 
 import logging
 
-import numpy.typing as npt
 from ffcx.codegeneration.common import integral_data, template_keys
 from ffcx.ir.representation import FormIR
+from ffcx.options import Options
 
 from ffcx_backends.cuda import form_template
 
 logger = logging.getLogger("ffcx-backends")
 
 
-def generator(ir: FormIR, options: dict[str, int | float | npt.DTypeLike]) -> tuple[str, str]:
+def generator(ir: FormIR, options: Options) -> tuple[str, str]:
     """Generate UFCx code for a form."""
     logger.info("Generating code for form:")
     logger.info(f"--- rank: {ir.rank}")

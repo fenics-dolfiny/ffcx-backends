@@ -1,4 +1,5 @@
 import re
+from typing import cast
 
 import basix.ufl
 import ffcx.codegeneration.lnodes as L  # noqa: N812
@@ -7,7 +8,7 @@ import ufl
 from ffcx.compiler import compile_ufl_objects
 from ffcx.options import get_options
 
-from ffcx_backends.cpp import Formatter
+from ffcx_backends.cpp import CppOptions, Formatter
 
 
 def test_integral() -> None:
@@ -38,7 +39,7 @@ def test_scalar_geometry(scalar_geometry: bool | None, expected: str) -> None:
     u, v = ufl.TrialFunction(space), ufl.TestFunction(space)
 
     a = (ufl.inner(u, v) + ufl.inner(ufl.grad(u), ufl.grad(v))) * ufl.dx
-    opts = get_options({"language": "ffcx_backends.cpp"})
+    opts = cast(CppOptions, get_options({"language": "ffcx_backends.cpp"}))
     if scalar_geometry is not None:
         opts["scalar_geometry"] = scalar_geometry
 

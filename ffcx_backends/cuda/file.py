@@ -4,10 +4,10 @@ import logging
 import pprint
 import textwrap
 
-import numpy.typing as npt
 from ffcx import __version__ as ffcx_version
 from ffcx.codegeneration import __version__ as ufc_version
 from ffcx.codegeneration.common import template_keys
+from ffcx.options import Options
 
 from ffcx_backends.cuda.file_template import kernel_factory, metadata_factory
 
@@ -19,7 +19,7 @@ suffixes = (".cu", "_cuda.c")
 
 
 def generator(
-    options: dict[str, int | float | npt.DTypeLike],
+    options: Options,
 ) -> tuple[tuple[str, str], tuple[str, str]]:
     """Generate UFCx code for file output.
 

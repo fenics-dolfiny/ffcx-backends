@@ -4,22 +4,20 @@ import logging
 import textwrap
 
 import basix
-import numpy.typing as npt
 from ffcx.codegeneration.backend import FFCXBackend
 from ffcx.codegeneration.C.formatter import Formatter
 from ffcx.codegeneration.common import template_keys
 from ffcx.codegeneration.integral_generator import IntegralGenerator
 from ffcx.codegeneration.utils import dtype_to_c_type, dtype_to_scalar_dtype
 from ffcx.ir.representation import IntegralIR
+from ffcx.options import Options
 
 from ffcx_backends.cuda.integral_template import factory, metadata
 
 logger = logging.getLogger("ffcx-backends")
 
 
-def generator(
-    ir: IntegralIR, domain: basix.CellType, options: dict[str, int | float | npt.DTypeLike]
-) -> tuple[str, str]:
+def generator(ir: IntegralIR, domain: basix.CellType, options: Options) -> tuple[str, str]:
     """Generate CUDA code for an integral.
 
     Args:
@@ -47,7 +45,7 @@ def generator(
     parts = ig.generate(domain)
 
     # Format code as string
-    formatter = Formatter(options["scalar_type"])  # type: ignore
+    formatter = Formatter(options["scalar_type"])
     body = textwrap.indent(formatter(parts), "  ")
 
     # Generate generic FFCx code snippets and add specific parts
@@ -58,8 +56,8 @@ def generator(
     if options.get("disable_tabulate_tensors", False):
         body = "return;\n"
     kernel_d["tabulate_tensor"] = body
-    kernel_d["scalar_type"] = dtype_to_c_type(options["scalar_type"])  # type: ignore
-    kernel_d["geom_type"] = dtype_to_c_type(dtype_to_scalar_dtype(options["scalar_type"]))  # type: ignore
+    kernel_d["scalar_type"] = dtype_to_c_type(options["scalar_type"])
+    kernel_d["geom_type"] = dtype_to_c_type(dtype_to_scalar_dtype(options["scalar_type"]))
 
     metadata_d: dict[str, str] = {}
     metadata_d["factory_name"] = factory_name
